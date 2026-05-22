@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Parking IoT — ESP32</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <span class="header-logo">SP</span>
+        <div>
+          <h1 class="header-title">Smart Parking IoT</h1>
+          <p class="header-sub">ESP32 · Firebase Realtime Database</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="status-dot dot-red" id="esp-dot"></span>
+        <span class="badge badge-red" id="esp-status">Offline</span>
+        <span class="badge badge-red" id="firebase-status">Disconnected</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ROW 1: MONITORING -->
+    <section class="grid-4">
+      <div class="card card-highlight">
+        <p class="card-label">Slot Tersedia</p>
+        <p class="card-value big-value" id="val-available">—</p>
+        <span class="status-pill pill-green" id="parking-status-badge">—</span>
+      </div>
+      <div class="card">
+        <p class="card-label">Total Slot</p>
+        <p class="card-value" id="val-total">—</p>
+        <p class="card-sub">kapasitas parkir</p>
+      </div>
+      <div class="card">
+        <p class="card-label">Sensor Masuk</p>
+        <p class="card-value" id="val-dist-in">— cm</p>
+        <p class="card-sub">HC-SR04 · GPIO 25/26</p>
+      </div>
+      <div class="card">
+        <p class="card-label">Sensor Keluar</p>
+        <p class="card-value" id="val-dist-out">— cm</p>
+        <p class="card-sub">HC-SR04 · GPIO 27/14</p>
+      </div>
+    </section>
+
+    <!-- ROW 2: BAR + STATUS GATE -->
+    <section class="grid-3">
+      <div class="card">
+        <p class="card-label">Kapasitas Parkir</p>
+        <div class="slot-bar-wrap">
+          <div class="slot-bar-track">
+            <div class="slot-bar-fill" id="slot-bar-fill"></div>
+          </div>
+          <div class="slot-bar-labels">
+            <span>0</span><span id="bar-total-label">10</span>
+          </div>
+        </div>
+        <p class="slot-bar-info">
+          <span id="slot-used-label">0</span> terpakai dari
+          <span id="val-total-2">10</span> slot
+        </p>
+      </div>
+      <div class="card">
+        <p class="card-label">Status Gate</p>
+        <div class="gate-row">
+          <div class="gate-item">
+            <span class="gate-label">Gate Masuk</span>
+            <span class="gate-badge gate-closed" id="gate-in-badge">CLOSED</span>
+          </div>
+          <div class="gate-divider"></div>
+          <div class="gate-item">
+            <span class="gate-label">Gate Keluar</span>
+            <span class="gate-badge gate-closed" id="gate-out-badge">CLOSED</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 3: KONTROL GATE -->
+    <!--
+      FIX MASALAH 2: Tombol Buka & Tutup memanggil fungsi TERPISAH
+      - onclick="openGateIn()"  → tulis command openGateIn = true
+      - onclick="closeGateIn()" → tulis command closeGateIn = true
+      Kedua command ini BERBEDA di Firebase, ESP32 baca masing-masing
+      secara terpisah → tidak ada konflik → gate tetap terbuka sampai
+      tombol Tutup ditekan
+    -->
+    <section class="grid-2">
+      <div class="card">
+        <p class="card-label">Kontrol Gate Masuk</p>
+        <p class="card-sub" style="margin-bottom:1rem">Servo · GPIO 18</p>
+        <div class="btn-group">
+          <button class="btn btn-green" onclick="openGateIn()">Buka</button>
+          <button class="btn btn-red"   onclick="closeGateIn()">Tutup</button>
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-label">Kontrol Gate Keluar</p>
+        <p class="card-sub" style="margin-bottom:1rem">Servo · GPIO 19</p>
+        <div class="btn-group">
+          <button class="btn btn-green" onclick="openGateOut()">Buka</button>
+          <button class="btn btn-red"   onclick="closeGateOut()">Tutup</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 4: GRAFIK -->
+    <section class="grid-1">
+      <div class="card">
+        <div class="card-header-row">
+          <p class="card-label">Grafik Slot Tersedia — Realtime</p>
+          <button class="btn btn-ghost btn-sm" onclick="clearChart()">Reset Graf</button>
+        </div>
+        <canvas id="slotChart" height="80"></canvas>
+      </div>
+    </section>
+
+    <!-- ROW 5: INFO + RESET -->
+    <section class="grid-2">
+      <div class="card">
+        <p class="card-label">Informasi Sistem</p>
+        <table class="info-table">
+          <tr><td>Mikrokontroler</td><td>ESP32 DevKit</td></tr>
+          <tr><td>Sensor Jarak</td><td>HC-SR04 × 2</td></tr>
+          <tr><td>Aktuator</td><td>Servo SG90 × 2</td></tr>
+          <tr><td>Display</td><td>OLED SSD1306 I2C</td></tr>
+          <tr><td>Database</td><td>Firebase RTDB</td></tr>
+          <tr><td>Update Terakhir</td><td id="val-last-update">—</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <p class="card-label">Manajemen Slot</p>
+        <p class="card-sub" style="margin-bottom:1.2rem">
+          Reset jumlah slot ke nilai total. Gunakan jika slot tidak sinkron.
+        </p>
+        <button class="btn btn-yellow btn-full" onclick="resetSlots()">Reset Slot Parkir</button>
+        <div class="legend-wrap">
+          <div class="legend-item"><span class="dot dot-green"></span>Tersedia (&gt;30%)</div>
+          <div class="legend-item"><span class="dot dot-yellow"></span>Hampir Penuh (&lt;30%)</div>
+          <div class="legend-item"><span class="dot dot-red"></span>Penuh (0 slot)</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Smart Parking IoT · ESP32 + Firebase · <span id="footer-year"></span></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

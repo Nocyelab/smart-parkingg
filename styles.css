@@ -1,0 +1,198 @@
+/* ============================================================
+   styles.css — Smart Parking IoT Dashboard
+   Dark mode · Clean · Minimal
+   ============================================================ */
+
+:root {
+  --bg:         #0d0f14;
+  --bg-card:    #141720;
+  --bg-card2:   #1a1e2a;
+  --border:     #252a38;
+  --text:       #e2e8f0;
+  --text-muted: #6b7280;
+  --text-dim:   #4b5563;
+  --green:      #22c55e;
+  --green-dim:  #14532d;
+  --yellow:     #eab308;
+  --yellow-dim: #713f12;
+  --red:        #ef4444;
+  --red-dim:    #7f1d1d;
+  --cyan:       #22d3ee;
+  --cyan-dim:   #164e63;
+  --radius:     10px;
+  --radius-sm:  6px;
+  --shadow:     0 2px 16px rgba(0,0,0,0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === HEADER === */
+.site-header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  gap: 1rem;
+}
+.header-left  { display: flex; align-items: center; gap: 0.8rem; }
+.header-logo  {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  background: var(--cyan);
+  color: var(--bg);
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; flex-shrink: 0;
+}
+.header-title { font-size: 1rem; font-weight: 600; }
+.header-sub   { font-size: 0.68rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.header-right { display: flex; align-items: center; gap: 0.5rem; }
+
+/* === BADGE === */
+.badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 99px;
+  letter-spacing: 0.05em; text-transform: uppercase;
+}
+.badge-green  { background: var(--green-dim);  color: var(--green);  border: 1px solid var(--green); }
+.badge-red    { background: var(--red-dim);    color: var(--red);    border: 1px solid var(--red); }
+
+/* === STATUS DOT === */
+.status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-green  { background: var(--green);  box-shadow: 0 0 6px var(--green); animation: pulse 2s infinite; }
+.dot-red    { background: var(--red); }
+.dot-yellow { background: var(--yellow); }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* === LAYOUT === */
+.container {
+  max-width: 1200px; margin: 0 auto;
+  padding: 1.5rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid-1 { display: grid; grid-template-columns: 1fr; }
+
+/* === CARD === */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.4rem;
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s;
+}
+.card:hover       { border-color: #353c52; }
+.card-highlight   { border-color: var(--cyan); background: linear-gradient(135deg, var(--bg-card) 60%, rgba(34,211,238,0.04)); }
+.card-header-row  { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+
+.card-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.6rem;
+}
+.card-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8rem; font-weight: 700; line-height: 1; margin-bottom: 0.5rem;
+}
+.big-value { font-size: 3rem; color: var(--cyan); }
+.card-sub  { font-size: 0.68rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+
+/* === STATUS PILL === */
+.status-pill {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem; font-weight: 700;
+  padding: 3px 10px; border-radius: 99px;
+  letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.5rem;
+}
+.pill-green  { background: var(--green-dim);  color: var(--green); }
+.pill-yellow { background: var(--yellow-dim); color: var(--yellow); }
+.pill-red    { background: var(--red-dim);    color: var(--red); }
+
+/* === SLOT BAR === */
+.slot-bar-wrap    { margin: 0.8rem 0 0.4rem; }
+.slot-bar-track   { height: 14px; background: var(--bg-card2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+.slot-bar-fill    { height: 100%; width: 0%; border-radius: 99px; background: var(--green); transition: width 0.5s ease, background 0.5s ease; }
+.slot-bar-labels  { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--text-dim); margin-top: 4px; }
+.slot-bar-info    { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--text-muted); margin-top: 0.6rem; }
+
+/* === GATE === */
+.gate-row     { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.5rem; }
+.gate-item    { display: flex; justify-content: space-between; align-items: center; }
+.gate-label   { font-size: 0.75rem; color: var(--text-muted); }
+.gate-divider { height: 1px; background: var(--border); }
+.gate-badge   { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-sm); letter-spacing: 0.1em; text-transform: uppercase; }
+.gate-open    { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
+.gate-closed  { background: var(--bg-card2);  color: var(--text-dim); border: 1px solid var(--border); }
+
+/* === BUTTONS === */
+.btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; font-weight: 600;
+  padding: 0.5rem 1.1rem; border-radius: var(--radius-sm);
+  border: 1px solid transparent; cursor: pointer;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  transition: opacity 0.15s, transform 0.1s; outline: none;
+}
+.btn:active { transform: scale(0.97); }
+.btn:hover  { opacity: 0.85; }
+.btn-green  { background: var(--green-dim);  color: var(--green);  border-color: var(--green); }
+.btn-red    { background: var(--red-dim);    color: var(--red);    border-color: var(--red); }
+.btn-yellow { background: var(--yellow-dim); color: var(--yellow); border-color: var(--yellow); }
+.btn-ghost  { background: transparent; color: var(--text-muted); border-color: var(--border); }
+.btn-sm     { padding: 0.3rem 0.8rem; font-size: 0.58rem; }
+.btn-full   { width: 100%; padding: 0.7rem; }
+.btn-group  { display: flex; gap: 0.6rem; }
+
+/* === INFO TABLE === */
+.info-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 0.5rem; }
+.info-table td { padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+.info-table td:first-child { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; width: 50%; }
+.info-table td:last-child  { color: var(--text); font-weight: 500; text-align: right; }
+.info-table tr:last-child td { border-bottom: none; }
+
+/* === LEGEND === */
+.legend-wrap  { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.legend-item  { display: flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; color: var(--text-muted); }
+.dot          { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* === FOOTER === */
+.site-footer { text-align: center; padding: 1.2rem; font-size: 0.62rem; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); border-top: 1px solid var(--border); margin-top: 1rem; }
+
+/* === RESPONSIVE === */
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .big-value  { font-size: 2.2rem; }
+  .container  { padding: 1rem; }
+  .header-sub { display: none; }
+}
